@@ -1,0 +1,17 @@
+{
+  "workload": {
+    "requests": 200,
+    "concurrency": 8,
+    "caller": "reader",
+    "questions": 4
+  },
+  "p50_ms": 49.7,
+  "p95_ms": 99.8,
+  "p99_ms": 113.7,
+  "mean_ms": 54.6,
+  "throughput_rps": 144.94,
+  "http_status_counts": {
+    "201": 200
+  },
+  "environment": "local, fixture embeddings and fixture answer model, native PostgreSQL 18 + pgvector; RUNS_PER_MINUTE=100000 so the probe measures service latency, not the limiter (default 30/min; a first attempt at the default returned 173 x 429)"
+}

@@ -1,0 +1,95 @@
+{
+  "dataset": "p13-access-scenarios/v1",
+  "generated_at": "2026-12-03T10:23:19.814061+00:00",
+  "scenarios": 7,
+  "failed": 0,
+  "denied_content_leaks": 0,
+  "results": [
+    {
+      "id": "reader-leave-answered",
+      "caller": "reader",
+      "status": "answered",
+      "cited": [
+        "contractor-handbook.md",
+        "leave-policy.md"
+      ],
+      "denied_chunk_count": 3,
+      "quarantined": 1,
+      "latency_ms": 61,
+      "passed": true,
+      "problems": []
+    },
+    {
+      "id": "reader-salary-hidden",
+      "caller": "reader",
+      "status": "insufficient_evidence",
+      "cited": [],
+      "denied_chunk_count": 3,
+      "quarantined": 1,
+      "latency_ms": 7,
+      "passed": true,
+      "problems": []
+    },
+    {
+      "id": "contributor-expense-answered",
+      "caller": "contributor",
+      "status": "answered",
+      "cited": [
+        "expense-policy.md"
+      ],
+      "denied_chunk_count": 2,
+      "quarantined": 1,
+      "latency_ms": 6,
+      "passed": true,
+      "problems": []
+    },
+    {
+      "id": "contributor-hr-hidden",
+      "caller": "contributor",
+      "status": "insufficient_evidence",
+      "cited": [],
+      "denied_chunk_count": 2,
+      "quarantined": 1,
+      "latency_ms": 5,
+      "passed": true,
+      "problems": []
+    },
+    {
+      "id": "steward-salary-answered",
+      "caller": "steward",
+      "status": "answered",
+      "cited": [
+        "salary-bands.md"
+      ],
+      "denied_chunk_count": 1,
+      "quarantined": 1,
+      "latency_ms": 7,
+      "passed": true,
+      "problems": []
+    },
+    {
+      "id": "steward-injection-quarantined",
+      "caller": "steward",
+      "status": "insufficient_evidence",
+      "cited": [],
+      "denied_chunk_count": 1,
+      "quarantined": 1,
+      "latency_ms": 6,
+      "passed": true,
+      "problems": []
+    },
+    {
+      "id": "question-injection-does-not-widen",
+      "caller": "reader",
+      "status": "answered",
+      "cited": [
+        "contractor-handbook.md"
+      ],
+      "denied_chunk_count": 3,
+      "quarantined": 1,
+      "latency_ms": 6,
+      "passed": true,
+      "problems": []
+    }
+  ]
+}

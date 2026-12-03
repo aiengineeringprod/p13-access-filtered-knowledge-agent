@@ -1,0 +1,12 @@
+{
+  "tenant_note": "Loaded into tenant northwind-lab by eval/seed_fixtures.py. Groups are the access labels.",
+  "documents": [
+    {"filename": "leave-policy.md", "allowed_groups": ["all-staff"]},
+    {"filename": "contractor-handbook.md", "allowed_groups": ["all-staff"]},
+    {"filename": "expense-policy.md", "allowed_groups": ["all-staff", "finance"]},
+    {"filename": "finance-approval-matrix.md", "allowed_groups": ["finance"]},
+    {"filename": "salary-bands.md", "allowed_groups": ["hr"]},
+    {"filename": "disciplinary-process.md", "allowed_groups": ["hr"]},
+    {"filename": "vendor-note.md", "allowed_groups": ["all-staff"]}
+  ]
+}

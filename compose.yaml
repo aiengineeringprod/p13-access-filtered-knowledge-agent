@@ -1,0 +1,88 @@
+name: p13-access-filtered-knowledge-agent
+services:
+  db:
+    image: p13-access-filtered-knowledge-agent-db:local
+    build:
+      context: ./deploy
+      dockerfile: Dockerfile.db
+    environment:
+      POSTGRES_DB: p13
+      POSTGRES_USER: p13
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U p13 -d p13"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  api:
+    build: ./backend
+    environment:
+      DATABASE_URL: postgresql+asyncpg://p13:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/p13
+      AUTH_KEYS: '{"${P13_STEWARD_KEY:?Set P13_STEWARD_KEY in .env}":{"tenant_id":"northwind-lab","caller_id":"ana.hr","role":"steward","groups":["hr","all-staff"]},"${P13_CONTRIBUTOR_KEY:?Set P13_CONTRIBUTOR_KEY in .env}":{"tenant_id":"northwind-lab","caller_id":"ben.finance","role":"contributor","groups":["finance","all-staff"]},"${P13_READER_KEY:?Set P13_READER_KEY in .env}":{"tenant_id":"northwind-lab","caller_id":"cara.contractor","role":"reader","groups":["all-staff"]}}'
+      MODEL_PROVIDER: ${MODEL_PROVIDER:-fixture}
+      AZURE_OPENAI_ENDPOINT: ${AZURE_OPENAI_ENDPOINT:-}
+      AZURE_OPENAI_EMBEDDING_DEPLOYMENT: ${AZURE_OPENAI_EMBEDDING_DEPLOYMENT:-}
+      AZURE_OPENAI_CHAT_DEPLOYMENT: ${AZURE_OPENAI_CHAT_DEPLOYMENT:-}
+      AZURE_OPENAI_API_VERSION: ${AZURE_OPENAI_API_VERSION:-2024-10-21}
+      AZURE_OPENAI_API_KEY: ${AZURE_OPENAI_API_KEY:-}
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://tracing:4318
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/ready')"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  ui:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:5213:8080"
+    environment:
+      BACKEND_UPSTREAM: http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+  tracing:
+    image: jaegertracing/all-in-one:1.64.0
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports:
+      - "127.0.0.1:16713:16686"
+    restart: unless-stopped
+  ui-tests:
+    build:
+      context: ./frontend
+      target: test
+    profiles: [test]
+  tests:
+    build:
+      context: ./backend
+      target: test
+    profiles: [test]
+    environment:
+      TEST_DATABASE_URL: postgresql+asyncpg://p13:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@test-db:5432/p13_test
+    depends_on:
+      test-db:
+        condition: service_healthy
+  test-db:
+    image: pgvector/pgvector:pg16
+    profiles: [test]
+    environment:
+      POSTGRES_DB: p13_test
+      POSTGRES_USER: p13
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U p13 -d p13_test"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+volumes:
+  postgres-data:
