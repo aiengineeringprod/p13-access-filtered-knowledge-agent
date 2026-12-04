@@ -8,10 +8,11 @@ import AgentRunPage from "./AgentRun";
 import Documents from "./Documents";
 import Knowledge from "./Knowledge";
 import Quiz from "./Quiz";
+import BookLink from "./BookLink";
 import RunsAudit from "./RunsAudit";
 import type { ApiOperation, Session } from "./types";
 
-const KNOWLEDGE_PAGES = ["About this Project", "Code Explained", "Tools & Frameworks", "Term Glossary", "API Explorer"];
+const KNOWLEDGE_PAGES = ["About this Project", "From the Book", "Code Explained", "Tools & Frameworks", "Term Glossary", "API Explorer"];
 const KNOWLEDGE_ICONS: LucideIcon[] = [FileText, Code2, Layers, BookOpen, Braces];
 const WORKSPACE_PAGES: [string, LucideIcon][] = [["Agent Run", Bot], ["Documents", FileText], ["Runs & Audit", History]];
 
@@ -134,6 +135,7 @@ export default function App() {
           <button className="primary" onClick={() => setSwagger(!swagger)}>{swagger ? "Hide" : "Show"} interactive Swagger</button>
           {swagger && <iframe className="swagger-frame" title="Interactive Swagger API documentation" src="/docs" />}
         </section>}
+        {page === "From the Book" && <BookLink />}
         {page === "Check My Understanding" && <Quiz />}
         <footer><span>P13 / Access-Filtered Knowledge Agent</span><span>Learning project. Fixture models by default. Azure not verified. No production certification.</span></footer>
       </main>
