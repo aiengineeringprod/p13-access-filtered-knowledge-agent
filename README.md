@@ -131,3 +131,27 @@ Integration and adversarial tests need `TEST_DATABASE_URL` pointing at a databas
 - Compose was not executed in this workspace (see the verification status above).
 
 See [docs/ADR](docs/ADR) for the decisions behind these choices and [docs/verification.md](docs/verification.md) for the evidence and the not-verified list.
+
+<!-- COMPOSE_CI:START -->
+## Portable Compose CI
+
+The [Compose CI workflow](.github/workflows/compose-ci.yml) runs on pull requests,
+pushes to `main`/`master`, and manual dispatch. It builds images, executes backend
+and frontend tests, starts a fresh fixture stack, and checks readiness, OpenAPI
+and Swagger through the UI proxy.
+Browser scenarios are not part of this project's baseline CI gate.
+
+Run the same checks from this project directory:
+
+```bash
+python3 .github/scripts/compose_ci.py --project-id p13
+```
+
+CI generates temporary credentials from `.env.example`; it does not read or
+overwrite your `.env`. It removes only its own temporary Compose stack and volumes.
+Safe summaries, redacted logs and available browser screenshots are written to
+`ci-artifacts/` (git-ignored). No Azure credentials or paid model calls are required.
+
+Workflow presence/configuration validation is not a hosted CI success claim,
+live Azure verification or production certification.
+<!-- COMPOSE_CI:END -->
