@@ -1,5 +1,31 @@
 # Verification
 
+## Current isolated fixture Compose release
+
+The 2026-12-06 working-tree campaign passed **126 backend, 17 frontend and 1
+browser test**, with zero skipped tests. Images, readiness, 11-path OpenAPI,
+Swagger and owned-stack cleanup passed. The browser seeded the seven-document
+fixture corpus using the existing idempotent seeder, then checked a steward's
+cited answer, a reader's insufficient-evidence result without salary disclosure,
+filtered documents, audit/learning/API pages, seven-answer grading in each of
+four tracks and phone overflow. Eight current README-linked captures are persisted.
+
+The menu/icon crash is fixed with a component regression test. CI exports
+steward/contributor/reader credentials only within the steward tenant, preserving
+the fixture group labels. The earlier empty-corpus browser failure and its logs
+are retained alongside the final report.
+[Final report and redacted sibling logs](../../../quality/ci-checks/p13-browser-release/results.json).
+Source SHA-256: `4a34389578a2283cd9d16bb44fe055e8bbcec1ceaafaf1887830cd2269f817e7`.
+Owned namespace: `ci-p13-a61e2287f0fb`.
+Repeat using the README's portable Compose CI command. Credentials are temporary
+and example-based; the real `.env` and existing databases/volumes were not changed.
+Live Azure, hosted CI, clean-checkout reproduction, collector query, broader
+model-quality/load evaluation and independent acceptance remain unverified.
+
+## Historical native verification
+
+The remaining sections describe the original native run, not this campaign.
+
 This file records what was run, what passed, how each PRD acceptance criterion maps to a test, and what was **not** verified. Results are from one local session on macOS (arm64), not from a clean CI runner.
 
 ## Environment and deviations

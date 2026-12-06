@@ -79,6 +79,13 @@ def browser_environment(config: dict, project_id: str, base_url: str, screenshot
             env[f"{prefix}_STEWARD_KEY"] = key
         if role == "reader":
             env[f"{prefix}_READER_KEY"] = key
+    stewards = [identity for identity in identities.values() if identity.get('role') == 'steward']
+    if not stewards:
+        raise ValueError('P13 browser scenarios require a steward principal')
+    tenant = stewards[0]['tenant_id']
+    for key, identity in identities.items():
+        if identity.get('tenant_id') == tenant and identity.get('role') in {'steward', 'contributor', 'reader'}:
+            env[f"{prefix}_{identity['role'].upper()}_KEY"] = key
     return env
 
 

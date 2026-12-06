@@ -12,8 +12,14 @@ import BookLink from "./BookLink";
 import RunsAudit from "./RunsAudit";
 import type { ApiOperation, Session } from "./types";
 
-const KNOWLEDGE_PAGES = ["About this Project", "From the Book", "Code Explained", "Tools & Frameworks", "Term Glossary", "API Explorer"];
-const KNOWLEDGE_ICONS: LucideIcon[] = [FileText, Code2, Layers, BookOpen, Braces];
+const KNOWLEDGE_PAGES: { label: string; icon: LucideIcon }[] = [
+  { label: "About this Project", icon: FileText },
+  { label: "From the Book", icon: BookOpen },
+  { label: "Code Explained", icon: Code2 },
+  { label: "Tools & Frameworks", icon: Layers },
+  { label: "Term Glossary", icon: BookOpen },
+  { label: "API Explorer", icon: Braces },
+];
 const WORKSPACE_PAGES: [string, LucideIcon][] = [["Agent Run", Bot], ["Documents", FileText], ["Runs & Audit", History]];
 
 const message = (failure: unknown, fallback: string) => (failure instanceof Error ? failure.message : fallback);
@@ -95,7 +101,7 @@ export default function App() {
         <span className="nav-label">WORKSPACE</span>
         {WORKSPACE_PAGES.map(([label, Icon]) => nav(label, Icon))}
         <span className="nav-label knowledge-label"><BookOpen size={13} /> KNOWLEDGE BASE</span>
-        {KNOWLEDGE_PAGES.map((label, index) => nav(label, KNOWLEDGE_ICONS[index], true))}
+        {KNOWLEDGE_PAGES.map(({ label, icon }) => nav(label, icon, true))}
       </nav>
       <div className="sidebar-bottom">
         {nav("Check My Understanding", CircleHelp)}
@@ -123,7 +129,7 @@ export default function App() {
           refreshKey={refreshKey} onChanged={() => setRefreshKey((value) => value + 1)} />}
         {session && page === "Runs & Audit" && <RunsAudit api={api} session={session} onError={reportError} />}
 
-        {KNOWLEDGE_PAGES.includes(page) && page !== "API Explorer" && <Knowledge page={page} module={module} setModule={setModule} source={source} />}
+        {KNOWLEDGE_PAGES.some(({ label }) => label === page) && page !== "API Explorer" && <Knowledge page={page} module={module} setModule={setModule} source={source} />}
         {page === "API Explorer" && <section className="fade-in">
           <div className="page-title"><div><span className="eyebrow">VERSIONED CONTRACTS / OPENAPI 3.1</span><h1>API Explorer</h1>
             <p>Every operation below is loaded from the running backend's OpenAPI schema.</p></div>

@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
+import { execFileSync } from "node:child_process";
 
 const screenshotDirectory = process.env.P13_SCREENSHOT_DIR ||
   fileURLToPath(new URL("../../docs/screenshots", import.meta.url));
@@ -22,6 +23,10 @@ async function disconnect(page: Page) {
 
 test("runs the access-filtered agent for two identities, and documents the running application", async ({ page }) => {
   if (!steward || !reader) throw new Error("P13_STEWARD_KEY and P13_READER_KEY are required for end-to-end testing");
+  execFileSync("python3", [
+    fileURLToPath(new URL("../../eval/seed_fixtures.py", import.meta.url)),
+    "--base-url", process.env.P13_BASE_URL || "http://127.0.0.1:5213",
+  ], { timeout: 120000 });
   const failures: string[] = [];
   page.on("pageerror", (error) => failures.push(error.message));
 
@@ -75,6 +80,13 @@ test("runs the access-filtered agent for two identities, and documents the runni
   for (const track of ["About this Project", "Access Filtering", "Agent Graph & Safety", "Retrieval & Operations"]) {
     await page.locator(".tabs").getByRole("button", { name: track, exact: true }).click();
     await expect(page.locator(".question")).toHaveCount(7);
+    const grade = page.getByRole("button", { name: "Check all 7 answers" });
+    await expect(grade).toBeDisabled();
+    for (let index = 0; index < 7; index += 1) {
+      await page.locator("article.question").nth(index).getByRole("button").first().click();
+    }
+    await grade.click();
+    await expect(page.getByRole("status")).toContainText("/ 7 correct");
   }
   await page.locator(".tabs").getByRole("button", { name: "About this Project", exact: true }).click();
   await page.screenshot({ path: join(screenshotDirectory, "understanding.png"), fullPage: true });

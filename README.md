@@ -14,7 +14,8 @@ python3 eval/run_scenarios.py --base-url http://127.0.0.1:5213
 Then open **http://127.0.0.1:5213** and connect with `P13_STEWARD_KEY`, `P13_CONTRIBUTOR_KEY` or `P13_READER_KEY`.
 Each key resolves to a tenant, a role and a group list in `compose.yaml`. Swagger is under **API Explorer**, and the raw spec is at `/openapi.json` through the UI.
 
-> **Verification status:** Docker did not respond in the verification workspace, so `docker compose up` was **not run**. The stack was verified natively (API on 8213, UI on 5213, PostgreSQL 18 with pgvector). See [docs/verification.md](docs/verification.md).
+> The original build ran natively while Docker was unavailable. Current isolated fixture
+> Compose/browser results are recorded in [verification](docs/verification.md).
 
 Tests in containers: `docker compose --profile test run --rm tests` (backend) and `docker compose --profile test run --rm ui-tests` (frontend).
 
@@ -87,6 +88,11 @@ npm ci && npm run build && node node_modules/vite/bin/vite.js preview --host 127
 
 ## Tests
 
+The browser suite seeds the seven-document corpus with `eval/seed_fixtures.py`
+before checking answers. It requires Python 3 and the steward, contributor and
+reader process credentials. Portable CI supplies temporary credentials; browser
+tests never read the real `.env`.
+
 ```sh
 cd backend && TEST_DATABASE_URL=postgresql+asyncpg://p13:...@127.0.0.1:55437/p13_test pytest -q
 cd frontend && npx tsc --noEmit && npm test && npm run build
@@ -139,12 +145,12 @@ The [Compose CI workflow](.github/workflows/compose-ci.yml) runs on pull request
 pushes to `main`/`master`, and manual dispatch. It builds images, executes backend
 and frontend tests, starts a fresh fixture stack, and checks readiness, OpenAPI
 and Swagger through the UI proxy.
-Browser scenarios are not part of this project's baseline CI gate.
+This project also runs Playwright scenarios; install frontend dependencies and Chromium before running locally.
 
 Run the same checks from this project directory:
 
 ```bash
-python3 .github/scripts/compose_ci.py --project-id p13
+python3 .github/scripts/compose_ci.py --project-id p13 --browser
 ```
 
 CI generates temporary credentials from `.env.example`; it does not read or
